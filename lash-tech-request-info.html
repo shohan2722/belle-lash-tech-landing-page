@@ -3,27 +3,54 @@
 <head>
 <script>
 (() => {
-  const storageKey = 'belle-lash-ads-measurement';
-  const allowedOrigin = 'https://link.multilevel.agency';
-  window.addEventListener('message', event => {
-    const formFrame = document.getElementById('inline-gAihwNKulEVzLuIhKOgs');
-    if (event.origin !== allowedOrigin || !formFrame || event.source !== formFrame.contentWindow ||
-        event.data?.type !== storageKey) return;
+  const key = 'belle-lash-ads-measurement';
+  const origin = 'https://link.multilevel.agency';
+  let channel, id, allowed = false;
 
+  function clearHash() {
+    try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
+  }
+  clearHash();
+
+  window.addEventListener('message', event => {
+    const frame = document.getElementById('inline-gAihwNKulEVzLuIhKOgs');
+    const data = event.data;
+    if (event.origin !== origin || !frame || event.source !== frame.contentWindow ||
+        data?.type !== key) return;
+
+    if (data.ready === true && typeof data.id === 'string' && /^[a-f0-9-]{36}$/.test(data.id)) {
+      channel?.close();
+      clearHash();
+      allowed = false;
+      id = data.id;
+      if (!window.BroadcastChannel) return;
+      channel = new BroadcastChannel(key + ':' + id);
+      channel.onmessage = ({data: choice}) => {
+        if (choice === 'allow' || choice === 'revoke') {
+          allowed = choice === 'allow';
+          clearHash();
+          frame.contentWindow.postMessage({type: key, id, allow: allowed}, origin);
+        } else if (choice !== 'status') return;
+        channel.postMessage(allowed ? 'enabled' : 'disabled');
+      };
+      return;
+    }
+    if (!id || data.id !== id) return;
+    clearHash();
+    if (!allowed || typeof data.hash !== 'string' || !/^[a-f0-9]{64}$/.test(data.hash)) return;
     try {
-      sessionStorage.removeItem(storageKey);
-      if (typeof event.data.hash === 'string' && /^[a-f0-9]{64}$/.test(event.data.hash)) {
-        sessionStorage.setItem(storageKey, JSON.stringify({hash: event.data.hash, submittedAt: Date.now()}));
-      }
-    } catch {
-      // Storage restrictions do not affect the inquiry form or base conversion.
+      sessionStorage.setItem(key, JSON.stringify({hash: data.hash, submittedAt: Date.now()}));
+    } catch { /* Leave the ordinary conversion available. */ }
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      clearHash();
+      allowed = false;
+      document.getElementById('inline-gAihwNKulEVzLuIhKOgs')?.contentWindow
+        .postMessage({type: key, id, allow: false}, origin);
+      channel?.postMessage('disabled');
     }
   });
-  try {
-    sessionStorage.removeItem(storageKey);
-  } catch {
-    // An unavailable storage area is treated as having no opt-in.
-  }
 })();
 </script>
 <!-- Google Ads tag: Belle Academy -->
@@ -31,7 +58,6 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('consent', 'default', {ad_user_data: 'denied'});
   gtag('js', new Date());
   gtag('config', 'AW-16485656785');
 </script>
