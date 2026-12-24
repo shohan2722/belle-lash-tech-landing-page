@@ -1,6 +1,58 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+(() => {
+  const key = 'belle-lash-ads-measurement';
+  const origin = 'https://link.multilevel.agency';
+  let channel, id, allowed = false;
+
+  function clearHash() {
+    try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
+  }
+  clearHash();
+
+  window.addEventListener('message', event => {
+    const frame = document.getElementById('inline-gAihwNKulEVzLuIhKOgs');
+    const data = event.data;
+    if (event.origin !== origin || !frame || event.source !== frame.contentWindow ||
+        data?.type !== key) return;
+
+    if (data.ready === true && typeof data.id === 'string' && /^[a-f0-9-]{36}$/.test(data.id)) {
+      channel?.close();
+      clearHash();
+      allowed = false;
+      id = data.id;
+      if (!window.BroadcastChannel) return;
+      channel = new BroadcastChannel(key + ':' + id);
+      channel.onmessage = ({data: choice}) => {
+        if (choice === 'allow' || choice === 'revoke') {
+          allowed = choice === 'allow';
+          clearHash();
+          frame.contentWindow.postMessage({type: key, id, allow: allowed}, origin);
+        } else if (choice !== 'status') return;
+        channel.postMessage(allowed ? 'enabled' : 'disabled');
+      };
+      return;
+    }
+    if (!id || data.id !== id) return;
+    clearHash();
+    if (!allowed || typeof data.hash !== 'string' || !/^[a-f0-9]{64}$/.test(data.hash)) return;
+    try {
+      sessionStorage.setItem(key, JSON.stringify({hash: data.hash, submittedAt: Date.now()}));
+    } catch { /* Leave the ordinary conversion available. */ }
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      clearHash();
+      allowed = false;
+      document.getElementById('inline-gAihwNKulEVzLuIhKOgs')?.contentWindow
+        .postMessage({type: key, id, allow: false}, origin);
+      channel?.postMessage('disabled');
+    }
+  });
+})();
+</script>
 <!-- Google Ads tag: Belle Academy -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-16485656785"></script>
 <script>
