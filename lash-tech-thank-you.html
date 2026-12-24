@@ -6,12 +6,30 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {ad_user_data: 'denied'});
   gtag('js', new Date());
   gtag('config', 'AW-16485656785');
 </script>
 <!-- Event snippet for Lead Form Conversion | Lash - Manual conversion page -->
 <script>
-  gtag('event', 'conversion', {'send_to': 'AW-16485656785/kXIrCOvw3I8dENHR_LQ9'});
+(() => {
+  const storageKey = 'belle-lash-ads-measurement';
+  let optIn;
+  try {
+    const stored = sessionStorage.getItem(storageKey);
+    sessionStorage.removeItem(storageKey);
+    optIn = JSON.parse(stored);
+  } catch {
+    // The existing conversion still fires when no opt-in is available.
+  }
+
+  const age = Date.now() - optIn?.submittedAt;
+  if (age >= 0 && age <= 120000 && typeof optIn.hash === 'string' && /^[a-f0-9]{64}$/.test(optIn.hash)) {
+    gtag('consent', 'update', {ad_user_data: 'granted'});
+    gtag('set', 'user_data', {sha256_email_address: optIn.hash});
+  }
+  gtag('event', 'conversion', {send_to: 'AW-16485656785/kXIrCOvw3I8dENHR_LQ9'});
+})();
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
