@@ -38,7 +38,10 @@
   }
 
   const age = Date.now() - optIn?.submittedAt;
-  const fromRequest = /^https:\/\/lash\.belleacademy\.com\/(?:lash-tech-request-info(?:\.html)?|request-info)\/?(?:[?#]|$)/.test(document.referrer);
+  const referrer = document.referrer;
+  // HighLevel redirects the top window from its embedded widget, so the real referrer is the form origin.
+  const fromRequest = /^https:\/\/lash\.belleacademy\.com\/(?:lash-tech-request-info(?:\.html)?|request-info)\/?(?:[?#]|$)/.test(referrer) ||
+    /^https:\/\/link\.multilevel\.agency\/(?:widget\/form\/gAihwNKulEVzLuIhKOgs\/?)?(?:[?#]|$)/.test(referrer);
   const validHash = fromRequest && age >= 0 && age <= 120000 && typeof optIn?.hash === 'string' && /^[a-f0-9]{64}$/.test(optIn.hash) ? optIn.hash : null;
 
   let sent = false;
