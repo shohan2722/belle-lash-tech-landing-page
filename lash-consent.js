@@ -23,9 +23,11 @@
   }
 
   // The CookieScript "targeting" category is the visitor's Advertising measurement choice.
+  // CookieScript reports action "reject" for a custom "Save choices" selection even when the
+  // visitor accepted Advertising measurement, so trust the accepted categories list instead.
   function granted() {
     const state = current();
-    return !!state && state.action === 'accept' && state.categories.includes('targeting');
+    return !!state && state.categories.includes('targeting');
   }
 
   function ready(callback, timeoutMs = 800) {
