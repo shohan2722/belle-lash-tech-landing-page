@@ -1,38 +1,74 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- Google Consent Mode defaults: everything non-essential starts denied until CookieScript records a choice -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    analytics_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+  gtag('set', 'developer_id.dMmY1Mm', true);
+</script>
+<!-- Google Ads tag: Belle Academy -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16485656785"></script>
+<script>
+  gtag('js', new Date());
+  gtag('config', 'AW-16485656785');
+</script>
+<!-- CookieScript consent banner: Belle Academy (shared by Lash and Nail subdomains) -->
+<script type="text/javascript" charset="UTF-8" src="https://cdn.cookie-script.com/s/098d6a8e23afae0dbe314385c6d33983.js"></script>
+<script src="lash-consent.js"></script>
 <script>
 (() => {
   const key = 'belle-lash-ads-measurement';
   const origin = 'https://link.multilevel.agency';
-  let channel, id, allowed = false;
+  let id = '';
+  let allowed = false;
 
+  function frame() {
+    return document.getElementById('inline-gAihwNKulEVzLuIhKOgs');
+  }
   function clearHash() {
     try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
   }
+  function send() {
+    const iframe = frame();
+    if (!id || !iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage({type: key, id, allow: allowed}, origin);
+  }
+  function consentGranted() {
+    return !!(window.BelleConsent && window.BelleConsent.granted());
+  }
+  function sync() {
+    const next = consentGranted();
+    if (next !== allowed || !next) clearHash();
+    allowed = next;
+    send();
+  }
+
   clearHash();
+  if (window.BelleConsent) {
+    window.BelleConsent.onChange(sync);
+    window.BelleConsent.ready(sync);
+  }
 
   window.addEventListener('message', event => {
-    const frame = document.getElementById('inline-gAihwNKulEVzLuIhKOgs');
+    const iframe = frame();
     const data = event.data;
-    if (event.origin !== origin || !frame || event.source !== frame.contentWindow ||
+    if (event.origin !== origin || !iframe || event.source !== iframe.contentWindow ||
         data?.type !== key) return;
 
     if (data.ready === true && typeof data.id === 'string' && /^[a-f0-9-]{36}$/.test(data.id)) {
-      channel?.close();
-      clearHash();
-      allowed = false;
       id = data.id;
-      if (!window.BroadcastChannel) return;
-      channel = new BroadcastChannel(key + ':' + id);
-      channel.onmessage = ({data: choice}) => {
-        if (choice === 'allow' || choice === 'revoke') {
-          allowed = choice === 'allow';
-          clearHash();
-          frame.contentWindow.postMessage({type: key, id, allow: allowed}, origin);
-        } else if (choice !== 'status') return;
-        channel.postMessage(allowed ? 'enabled' : 'disabled');
-      };
+      clearHash();
+      allowed = consentGranted();
+      send();
       return;
     }
     if (!id || data.id !== id) return;
@@ -45,21 +81,11 @@
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearHash();
-      allowed = false;
-      document.getElementById('inline-gAihwNKulEVzLuIhKOgs')?.contentWindow
-        .postMessage({type: key, id, allow: false}, origin);
-      channel?.postMessage('disabled');
+      allowed = consentGranted();
+      send();
     }
   });
 })();
-</script>
-<!-- Google Ads tag: Belle Academy -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16485656785"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'AW-16485656785');
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -462,6 +488,11 @@ p + p { margin-top: 1em; }
   #sticky-cta .btn { font-size: 0.72rem; padding: 0.6em 0.8em; }
 }
 </style>
+<style>
+  /* The CookieScript bottom banner and the mobile sticky CTA should never stack. */
+  html.cs-banner-open #sticky-cta { display: none !important; }
+  html.cs-banner-open body { padding-bottom: calc(var(--cs-banner-height, 220px) + 24px); }
+</style>
 </head>
 <body>
 
@@ -617,6 +648,7 @@ p + p { margin-top: 1em; }
         <a href="index.html#locations">Locations</a>
         <a href="lash-tech-terms.html">Terms &amp; Conditions</a>
         <a href="lash-tech-privacy.html">Privacy Policy</a>
+        <a href="#" data-cookie-choices>Privacy choices</a>
       </nav>
     </div>
   </div>

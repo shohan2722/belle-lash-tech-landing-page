@@ -2,14 +2,29 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Google Ads tag: Belle Academy -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16485656785"></script>
+<!-- Google Consent Mode defaults: everything non-essential starts denied until CookieScript records a choice -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    analytics_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+  gtag('set', 'developer_id.dMmY1Mm', true);
+</script>
+<!-- Google Ads tag: Belle Academy -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16485656785"></script>
+<script>
   gtag('js', new Date());
   gtag('config', 'AW-16485656785');
 </script>
+<!-- CookieScript consent banner: Belle Academy (shared by Lash and Nail subdomains) -->
+<script type="text/javascript" charset="UTF-8" src="https://cdn.cookie-script.com/s/098d6a8e23afae0dbe314385c6d33983.js"></script>
+<script src="lash-consent.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Belle Academy of Cosmetology · Become a Licensed Lash Tech in 4 Weeks</title>
@@ -900,6 +915,11 @@ body { font-size: clamp(17px, 1.3vw, 19px); font-weight: 500; }
   #sticky-cta .btn { font-size: 0.75rem; }
 }
 </style>
+<style>
+  /* The CookieScript bottom banner and the mobile sticky CTA should never stack. */
+  html.cs-banner-open #sticky-cta { display: none !important; }
+  html.cs-banner-open body { padding-bottom: calc(var(--cs-banner-height, 220px) + 24px); }
+</style>
 </head>
 <body>
 
@@ -1567,6 +1587,7 @@ body { font-size: clamp(17px, 1.3vw, 19px); font-weight: 500; }
         <a href="#locations">Locations</a>
         <a href="lash-tech-terms.html">Terms &amp; Conditions</a>
         <a href="lash-tech-privacy.html">Privacy Policy</a>
+        <a href="#" data-cookie-choices>Privacy choices</a>
       </nav>
     </div>
   </div>
