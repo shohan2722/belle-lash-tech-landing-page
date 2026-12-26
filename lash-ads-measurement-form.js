@@ -7,12 +7,10 @@
 
   const widget = document.getElementById('_builder-form');
   const emailField = widget?.querySelector('input[type="email"]');
-  const terms = widget?.querySelector('a[href="https://lash.belleacademy.com/lash-tech-terms"]');
-  if (!emailField || !terms || terms.dataset.measurementReady) return;
+  if (!widget || !emailField || widget.dataset.measurementReady) return;
 
   const id = window.crypto.randomUUID();
-  terms.dataset.measurementReady = 'true';
-  terms.hash = 'lash-inquiry=' + id;
+  widget.dataset.measurementReady = 'true';
   let allowed = false;
 
   function normalizeEmail(value) {

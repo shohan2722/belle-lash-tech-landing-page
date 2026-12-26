@@ -78,7 +78,6 @@ p { max-width: 64ch; }
   border-radius: var(--radius-sm); padding: 1em 2.4em;
   transition: all 0.3s var(--ease); white-space: nowrap; cursor: pointer; border: none;
 }
-#measurement-choice[hidden] { display: none; }
 .btn-primary { background: var(--fg-espresso); color: var(--fg-light); }
 .btn-primary:hover { background: #3D2A2A; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(42,30,30,0.22); }
 .btn-ghost { background: transparent; color: var(--fg-light); border: 1px solid rgba(245,238,232,0.45); }
@@ -210,6 +209,9 @@ p { max-width: 64ch; }
   .footer-links { gap: 0.75rem 1.25rem; }
 }
 </style>
+<!-- CookieScript consent banner: Belle Academy (shared by Lash and Nail subdomains) -->
+<script type="text/javascript" charset="UTF-8" src="https://cdn.cookie-script.com/s/098d6a8e23afae0dbe314385c6d33983.js"></script>
+<script src="lash-consent.js"></script>
 <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
 </head>
 <body>
@@ -275,33 +277,8 @@ p { max-width: 64ch; }
         <p>As always, message and data rates may apply for messages sent to you from us and to us from you. You will receive appointment reminders and confirmations. For questions about your text plan or data plan, contact your wireless provider.</p>
 
         <h2>Optional Google Ads measurement</h2>
-        <p>If you choose to allow it, Belle Academy will share a hashed version of your email address with Google Ads to measure which ads led to your Lash inquiry. This choice applies only to that inquiry. You can submit the form without sharing your email with Google Ads.</p>
-        <button type="button" id="measurement-choice" class="btn btn-primary" hidden>Allow Google Ads measurement</button>
-        <p id="measurement-status" role="status"></p>
-        <script>
-(() => {
-  const match = location.hash.match(/^#lash-inquiry=([a-f0-9-]{36})$/);
-  if (!match || !window.BroadcastChannel) return;
-  const channel = new BroadcastChannel('belle-lash-ads-measurement:' + match[1]);
-  const button = document.getElementById('measurement-choice');
-  const status = document.getElementById('measurement-status');
-  let allowed = false;
-  channel.onmessage = ({data}) => {
-    if (data !== 'enabled' && data !== 'disabled') return;
-    allowed = data === 'enabled';
-    button.hidden = false;
-    button.disabled = false;
-    button.textContent = allowed ? 'Withdraw permission' : 'Allow Google Ads measurement';
-    status.textContent = allowed ? 'Allowed for this inquiry. You can return to the form.' : 'Email sharing is off for this inquiry.';
-  };
-  button.addEventListener('click', () => {
-    button.disabled = true;
-    channel.postMessage(allowed ? 'revoke' : 'allow');
-    status.textContent = 'Waiting for the open inquiry form to confirm your choice.';
-  });
-  channel.postMessage('status');
-})();
-        </script>
+        <p>If you allow advertising measurement in the privacy banner, Belle Academy will share a hashed version of your email address with Google Ads to measure which ads led to your inquiry. Your choice is saved in this browser for up to 180 days and applies across Belle Academy's Lash and Nail pages. You can change it at any time. You can submit the form without allowing advertising measurement.</p>
+        <p><button type="button" class="btn btn-primary" data-cookie-choices>Privacy choices</button></p>
 
         <h2>Privacy</h2>
         <p>Your privacy matters to us. Please review our <a href="lash-tech-privacy.html">Privacy Policy</a> to learn what information we collect, how we use it, and the choices you have.</p>
@@ -333,6 +310,7 @@ p { max-width: 64ch; }
         <a href="index.html#locations">Locations</a>
         <a href="lash-tech-terms.html">Terms &amp; Conditions</a>
         <a href="lash-tech-privacy.html">Privacy Policy</a>
+        <a href="#" data-cookie-choices>Privacy choices</a>
       </nav>
     </div>
   </div>

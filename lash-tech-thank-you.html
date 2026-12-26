@@ -1,14 +1,29 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Google Ads tag: Belle Academy -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16485656785"></script>
+<!-- Google Consent Mode defaults: everything non-essential starts denied until CookieScript records a choice -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    analytics_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+  gtag('set', 'developer_id.dMmY1Mm', true);
+</script>
+<!-- Google Ads tag: Belle Academy -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16485656785"></script>
+<script>
   gtag('js', new Date());
   gtag('config', 'AW-16485656785');
 </script>
+<!-- CookieScript consent banner: Belle Academy (shared by Lash and Nail subdomains) -->
+<script type="text/javascript" charset="UTF-8" src="https://cdn.cookie-script.com/s/098d6a8e23afae0dbe314385c6d33983.js"></script>
+<script src="lash-consent.js"></script>
 <!-- Event snippet for Lead Form Conversion | Lash - Manual conversion page -->
 <script>
 (() => {
@@ -19,15 +34,24 @@
     sessionStorage.removeItem(storageKey);
     optIn = JSON.parse(stored);
   } catch {
-    // The existing conversion still fires when no opt-in is available.
+    // The existing conversion still fires when no consent or opt-in is available.
   }
 
   const age = Date.now() - optIn?.submittedAt;
   const fromRequest = /^https:\/\/lash\.belleacademy\.com\/(?:lash-tech-request-info(?:\.html)?|request-info)\/?(?:[?#]|$)/.test(document.referrer);
-  if (fromRequest && age >= 0 && age <= 120000 && typeof optIn.hash === 'string' && /^[a-f0-9]{64}$/.test(optIn.hash)) {
-    gtag('set', 'user_data', {sha256_email_address: optIn.hash});
+  const validHash = fromRequest && age >= 0 && age <= 120000 && typeof optIn?.hash === 'string' && /^[a-f0-9]{64}$/.test(optIn.hash) ? optIn.hash : null;
+
+  let sent = false;
+  function fire() {
+    if (sent) return;
+    sent = true;
+    if (validHash && window.BelleConsent && window.BelleConsent.granted()) {
+      gtag('set', 'user_data', {sha256_email_address: validHash});
+    }
+    gtag('event', 'conversion', {send_to: 'AW-16485656785/kXIrCOvw3I8dENHR_LQ9'});
   }
-  gtag('event', 'conversion', {send_to: 'AW-16485656785/kXIrCOvw3I8dENHR_LQ9'});
+  if (window.BelleConsent) window.BelleConsent.ready(fire);
+  else fire();
 })();
 </script>
 <meta charset="UTF-8">
@@ -475,6 +499,7 @@ p + p { margin-top: 1em; }
         <a href="index.html#locations">Locations</a>
         <a href="lash-tech-terms.html">Terms &amp; Conditions</a>
         <a href="lash-tech-privacy.html">Privacy Policy</a>
+        <a href="#" data-cookie-choices>Privacy choices</a>
       </nav>
     </div>
   </div>
